@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dafe's Birthday Potluck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Supabase SDK -->
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black: #000000;
+      --blue: #2563EB;
+      --blue-light: #60A5FA;
+      --blue-glow: #3B82F6;
+      --blue-dim: #1E3A5F;
+      --white: #FFFFFF;
+      --gray: #9CA3AF;
+      --gray-dark: #374151;
+      --gray-darker: #111111;
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'Outfit', sans-serif;
+      --font-hand: 'Caveat', cursive;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============ NOISE OVERLAY ============ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 256px 256px;
+    }
+
+    /* ============ FLOATING PARTICLES ============ */
+    .particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: var(--blue-glow);
+      border-radius: 50%;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(100vh) scale(0); }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.3; }
+      100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+    }
+
+    /* ============ SECTION BASE ============ */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 80px 20px;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 768px) {
+      .container { max-width: 640px; }
+      section { padding: 100px 40px; }
+    }
+
+    /* ============ HERO ============ */
+    .hero {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px;
+      position: relative;
+    }
+
+    .hero-photo-wrap {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin-bottom: 32px;
+      animation: heroFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .hero-photo {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--blue);
+      box-shadow: 0 0 40px rgba(37, 99, 235, 0.4), 0 0 80px rgba(37, 99, 235, 0.15);
+    }
+
+    .hero-photo-ring {
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      animation: ringPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.06); opacity: 0.2; }
+    }
+
+    .hero-tag {
+      font-family: var(--font-hand);
+      font-size: 1.3rem;
+      color: var(--blue-light);
+      margin-bottom: 12px;
+      animation: fadeSlideUp 0.8s ease-out 0.2s both;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 8vw, 4rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+      animation: fadeSlideUp 0.8s ease-out 0.4s both;
+    }
+
+    .hero-title .highlight {
+      background: linear-gradient(135deg, var(--blue-light), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      color: var(--gray);
+      font-weight: 300;
+      max-width: 340px;
+      line-height: 1.6;
+      margin-bottom: 28px;
+      animation: fadeSlideUp 0.8s ease-out 0.6s both;
+    }
+
+    .hero-disclaimer {
+      display: inline-block;
+      font-family: var(--font-hand);
+      font-size: 1.1rem;
+      color: var(--blue-light);
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      border-radius: 12px;
+      padding: 10px 20px;
+      animation: fadeSlideUp 0.8s ease-out 0.8s both;
+      transform: rotate(-1deg);
+    }
+
+    .hero-countdown {
+      margin-top: 32px;
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      animation: fadeSlideUp 0.8s ease-out 1s both;
+    }
+
+    .countdown-unit {
+      text-align: center;
+    }
+
+    .countdown-num {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--blue-light);
+      line-height: 1;
+    }
+
+    .countdown-label {
+      font-size: 0.7rem;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 4px;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    .hero-scroll svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--gray);
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============ DETAILS SECTION ============ */
+    .details {
+      background: linear-gradient(180deg, transparent, rgba(37, 99, 235, 0.03) 50%, transparent);
+    }
+
+    .section-label {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--blue);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 6vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 40px;
+    }
+
+    .detail-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .detail-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 24px;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .detail-card:hover {
+      border-color: rgba(37, 99, 235, 0.3);
+      background: rgba(37, 99, 235, 0.04);
+    }
+
+    .detail-icon {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .detail-card h3 {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .detail-card p {
+      font-size: 0.9rem;
+      color: var(--gray);
+      line-height: 1.5;
+      font-weight: 300;
+    }
+
+    /* ============ DRESS CODE ============ */
+    .dresscode {
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .dresscode-inner {
+      position: relative;
+    }
+
+    .dresscode-big {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 14vw, 7rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      background: linear-gradient(180deg, var(--white) 0%, var(--blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 28px;
+    }
+
+    .dresscode-desc {
+      font-size: 1.05rem;
+      color: var(--gray);
+      line-height: 1.7;
+      max-width: 380px;
+      margin: 0 auto 24px;
+      font-weight: 300;
+    }
+
+    .dresscode-desc strong {
+      color: var(--white);
+      font-weight: 500;
+    }
+
+    .dresscode-ps {
+      font-family: var(--font-hand);
+      font-size: 1.3rem;
+      color: var(--blue-light);
+      transform: rotate(-2deg);
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+
+    .dresscode-fine-print {
+      font-size: 0.8rem;
+      color: var(--gray-dark);
+      font-style: italic;
+      max-width: 300px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* ============ PHOTO STRIP (Edafe gallery) ============ */
+    .photo-strip {
+      padding: 0 0 0 0;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    .photo-strip-track {
+      display: flex;
+      gap: 12px;
+      animation: scrollStrip 25s linear infinite;
+      width: max-content;
+    }
+
+    .photo-strip-track img {
+      width: 200px;
+      height: 260px;
+      object-fit: cover;
+      border-radius: 12px;
+      filter: grayscale(0.3);
+      transition: filter 0.3s;
+    }
+
+    .photo-strip-track img:hover {
+      filter: grayscale(0);
+    }
+
+    @keyframes scrollStrip {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .photo-strip-fade-l,
+    .photo-strip-fade-r {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 60px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .photo-strip-fade-l {
+      left: 0;
+      background: linear-gradient(90deg, var(--black), transparent);
+    }
+    .photo-strip-fade-r {
+      right: 0;
+      background: linear-gradient(270deg, var(--black), transparent);
+    }
+
+    /* ============ GUEST LIST ============ */
+    .guestlist {
+      text-align: center;
+    }
+
+    .guest-carousel {
+      margin-top: 40px;
+      position: relative;
+      overflow: hidden;
+      padding: 20px 0;
+    }
+
+    .guest-track {
+      display: flex;
+      gap: 28px;
+      animation: guestScroll 20s linear infinite;
+      width: max-content;
+      padding: 0 14px;
+    }
+
+    .guest-track:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes guestScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .guest-card {
+      flex-shrink: 0;
+      text-align: center;
+      cursor: default;
+      transition: transform 0.3s;
+    }
+
+    .guest-card:hover {
+      transform: scale(1.05);
+    }
+
+    .guest-photo-wrap {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(37, 99, 235, 0.4);
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.15);
+      margin: 0 auto 10px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .guest-card:hover .guest-photo-wrap {
+      border-color: var(--blue-light);
+      box-shadow: 0 0 30px rgba(37, 99, 235, 0.3);
+    }
+
+    .guest-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .guest-name {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    /* ============ POTLUCK MENU ============ */
+    .potluck {
+      background: linear-gradient(180deg, transparent, rgba(37, 99, 235, 0.03) 50%, transparent);
+    }
+
+    .potluck-intro {
+      font-size: 0.95rem;
+      color: var(--gray);
+      line-height: 1.6;
+      margin-bottom: 32px;
+      font-weight: 300;
+    }
+
+    .potluck-intro strong {
+      color: var(--white);
+      font-weight: 500;
+    }
+
+    .potluck-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .potluck-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.3s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .potluck-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .potluck-item:hover::before {
+      opacity: 1;
+    }
+
+    .potluck-item.claimed {
+      border-color: rgba(37, 99, 235, 0.3);
+      cursor: default;
+    }
+
+    .potluck-item.claimed::before {
+      opacity: 1;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), transparent);
+    }
+
+    .potluck-emoji {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+      width: 44px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .potluck-info {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .potluck-name {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .potluck-status {
+      font-size: 0.8rem;
+      color: var(--gray);
+      font-weight: 300;
+    }
+
+    .potluck-status.taken {
+      color: var(--blue-light);
+    }
+
+    .potluck-claim-btn {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .potluck-claim-btn:hover {
+      background: var(--blue-light);
+      color: var(--black);
+      transform: scale(1.05);
+    }
+
+    .potluck-claimed-by {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .potluck-claimed-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--blue);
+    }
+
+    .potluck-claimed-name {
+      font-size: 0.75rem;
+      color: var(--blue-light);
+      font-weight: 500;
+    }
+
+    .potluck-claimed-msg {
+      font-family: var(--font-hand);
+      font-size: 0.9rem;
+      color: var(--gray);
+      margin-top: 4px;
+    }
+
+    /* ============ CLAIM MODAL ============ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #0A0A0A;
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      border-radius: 20px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 380px;
+      animation: modalIn 0.3s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal h3 {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 0.85rem;
+      color: var(--gray);
+      margin-bottom: 24px;
+      font-weight: 300;
+    }
+
+    .modal label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gray);
+      margin-bottom: 6px;
+    }
+
+    .modal select,
+    .modal textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .modal select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%239CA3AF' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+
+    .modal select:focus,
+    .modal textarea:focus {
+      border-color: var(--blue);
+    }
+
+    .modal textarea {
+      resize: none;
+      height: 80px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .modal-cancel {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: transparent;
+      color: var(--gray);
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .modal-cancel:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      color: var(--white);
+    }
+
+    .modal-confirm {
+      flex: 2;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--blue);
+      color: var(--white);
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .modal-confirm:hover {
+      background: var(--blue-light);
+      color: var(--black);
+    }
+
+    .modal-confirm:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ============ FOOTER ============ */
+    .footer {
+      text-align: center;
+      padding: 60px 20px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-msg {
+      font-family: var(--font-hand);
+      font-size: 1.6rem;
+      color: var(--blue-light);
+      margin-bottom: 8px;
+    }
+
+    .footer-sub {
+      font-size: 0.8rem;
+      color: var(--gray-dark);
+      font-weight: 300;
+    }
+
+    /* ============ SCROLL REVEAL ============ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============ TOAST ============ */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--blue);
+      color: var(--white);
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 12px;
+      z-index: 2000;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 8px 30px rgba(37, 99, 235, 0.3);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ============ DIVIDER ============ */
+    .divider {
+      width: 40px;
+      height: 2px;
+      background: var(--blue);
+      margin: 0 auto 32px;
+      border-radius: 2px;
+      opacity: 0.5;
+    }
+
+    /* ============ CONFETTI CANVAS ============ */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+    }
+
+    /* ============ LOADING STATE ============ */
+    .loading-shimmer {
+      background: linear-gradient(90deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.03) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ==================== HERO ==================== -->
+  <section class="hero">
+    <div class="hero-photo-wrap">
+      <div class="hero-photo-ring"></div>
+      <img class="hero-photo" src="assets/edafe/ac73f946-f7fb-4192-b07d-43d68e78605f.jpg" alt="Dafe">
+    </div>
+    <div class="hero-tag">you are cordially (chaotically) invited to</div>
+    <h1 class="hero-title">Dafe's<br><span class="highlight">Birthday</span><br>Potluck</h1>
+    <p class="hero-subtitle">A house party nobody asked for, but everyone deserves. Dafe did not plan this. He is but a guest at his own celebration.</p>
+    <div class="hero-disclaimer">
+      "I did not plan this. I do not know what is happening. I was simply told to show up." &mdash; Dafe, probably
+    </div>
+    <div class="hero-countdown" id="countdown">
+      <div class="countdown-unit">
+        <div class="countdown-num" id="cd-days">--</div>
+        <div class="countdown-label">Days</div>
+      </div>
+      <div class="countdown-unit">
+        <div class="countdown-num" id="cd-hrs">--</div>
+        <div class="countdown-label">Hrs</div>
+      </div>
+      <div class="countdown-unit">
+        <div class="countdown-num" id="cd-min">--</div>
+        <div class="countdown-label">Min</div>
+      </div>
+      <div class="countdown-unit">
+        <div class="countdown-num" id="cd-sec">--</div>
+        <div class="countdown-label">Sec</div>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </div>
+  </section>
+
+  <!-- ==================== PHOTO STRIP ==================== -->
+  <div class="photo-strip">
+    <div class="photo-strip-fade-l"></div>
+    <div class="photo-strip-track" id="photo-strip">
+      <img src="assets/edafe/IMG_5731.jpg" alt="Dafe">
+      <img src="assets/edafe/IMG_5265.jpg" alt="Dafe">
+      <img src="assets/edafe/IMG_9115.jpg" alt="Dafe">
+      <img src="assets/edafe/ac73f946-f7fb-4192-b07d-43d68e78605f.jpg" alt="Dafe">
+      <img src="assets/edafe/IMG_4251.jpg" alt="Dafe">
+      <!-- Duplicated for seamless loop -->
+      <img src="assets/edafe/IMG_5731.jpg" alt="Dafe">
+      <img src="assets/edafe/IMG_5265.jpg" alt="Dafe">
+      <img src="assets/edafe/IMG_9115.jpg" alt="Dafe">
+      <img src="assets/edafe/ac73f946-f7fb-4192-b07d-43d68e78605f.jpg" alt="Dafe">
+      <img src="assets/edafe/IMG_4251.jpg" alt="Dafe">
+    </div>
+    <div class="photo-strip-fade-r"></div>
+  </div>
+
+  <!-- ==================== DETAILS ==================== -->
+  <section class="details">
+    <div class="container reveal">
+      <div class="section-label">The Details</div>
+      <h2 class="section-title">Everything you need<br>to know</h2>
+      <div class="detail-cards">
+        <div class="detail-card">
+          <span class="detail-icon">&#128197;</span>
+          <h3>Saturday, 11th April 2026</h3>
+          <p>Mark your calendar. Clear your schedule. Cancel those other plans you didn't have anyway.</p>
+        </div>
+        <div class="detail-card">
+          <span class="detail-icon">&#9200;</span>
+          <h3>Anytime after 2PM</h3>
+          <p>There is no "fashionably late" when the party has no official start time. Show up when you show up. The vibes will be waiting.</p>
+        </div>
+        <div class="detail-card">
+          <span class="detail-icon">&#127968;</span>
+          <h3>A Shortlet Apartment, Lekki</h3>
+          <p>Exact location will be shared closer to the date. Just know it's in Lekki and there will be air conditioning. Probably.</p>
+        </div>
+        <div class="detail-card">
+          <span class="detail-icon">&#127881;</span>
+          <h3>It's a Potluck!</h3>
+          <p>Everyone brings something. Nobody goes hungry. That's the deal. Scroll down to claim your contribution.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DRESS CODE ==================== -->
+  <section class="dresscode">
+    <div class="container reveal">
+      <div class="section-label">Dress Code</div>
+      <div class="dresscode-inner">
+        <div class="dresscode-big">UN&shy;HINGED</div>
+        <p class="dresscode-desc">
+          That outfit you look at and wonder <strong>"what was I thinking when I bought this?"</strong> The most unexpected, most chaotic, most conversation-starting outfit you can pull up with. Shock us.
+        </p>
+        <div class="dresscode-ps">
+          P.S. &mdash; Dafe is wearing an agbada. So... yeah. The bar is high.
+        </div>
+        <p class="dresscode-fine-print">
+          "It is very important for everyone to stick to the dress code!" is what I would say if I was crazy. Good thing I am not. But seriously... do it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GUEST LIST ==================== -->
+  <section class="guestlist">
+    <div class="container reveal">
+      <div class="section-label">The Guest List</div>
+      <h2 class="section-title">The chosen few</h2>
+      <p style="color: var(--gray); font-weight: 300; font-size: 0.9rem;">If your face is here, you're expected. No excuses.</p>
+    </div>
+    <div class="guest-carousel">
+      <div class="guest-track" id="guest-track">
+        <!-- Guests injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== POTLUCK MENU ==================== -->
+  <section class="potluck" id="potluck">
+    <div class="container reveal">
+      <div class="section-label">Potluck Menu</div>
+      <h2 class="section-title">Claim your<br><span style="color: var(--blue-light)">contribution</span></h2>
+      <p class="potluck-intro">
+        It's <strong>mandatory</strong> for every guest to pick an item off this menu and come with enough for at least <strong>10 people</strong>. No half measures. No "I'll bring napkins." Pick something real.
+      </p>
+      <div class="potluck-grid" id="potluck-grid">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <div class="footer reveal">
+    <div class="footer-msg">See you on the 11th. Don't be boring.</div>
+    <p class="footer-sub">Built with chaos and a little bit of love.</p>
+  </div>
+
+  <!-- ==================== CLAIM MODAL ==================== -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <h3 id="modal-title">Claim Item</h3>
+      <p class="modal-sub" id="modal-sub">You're bringing this? Legend.</p>
+      <label for="modal-name">Who are you?</label>
+      <select id="modal-name">
+        <option value="">Select your name...</option>
+      </select>
+      <label for="modal-msg">Leave a note (optional)</label>
+      <textarea id="modal-msg" placeholder="e.g. 'Mine will be the best one there'"></textarea>
+      <div class="modal-actions">
+        <button class="modal-cancel" id="modal-cancel">Nah</button>
+        <button class="modal-confirm" id="modal-confirm" disabled>Claim it!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ==================== CONFIG ====================
+    const GUESTS = [
+      { name: 'Edafeoghene', short: 'Dafe', photo: 'assets/edafe/ac73f946-f7fb-4192-b07d-43d68e78605f.jpg', isBday: true },
+      { name: 'Daniel', short: 'Daniel', photo: 'assets/guests/Daniel.jpg' },
+      { name: 'Victor', short: 'Victor', photo: 'assets/guests/Victor.jpg' },
+      { name: 'Mojisola', short: 'Mojisola', photo: 'assets/guests/Mojisola.jpg' },
+      { name: 'Oluwatomisin', short: 'Oluwatomisin', photo: 'assets/guests/Oluwatomisin.jpg' },
+      { name: 'Bolaji', short: 'Bolaji', photo: 'assets/guests/Bolaji.jpg' },
+      { name: 'Obinwanne', short: 'Obinwanne', photo: 'assets/guests/Obinwanne.jpg' },
+    ];
+
+    const POTLUCK_ITEMS = [
+      { id: 'apartment', name: 'The Apartment', emoji: '&#127968;', desc: 'The venue itself. Someone has to secure the bag (literally).' },
+      { id: 'small-chops', name: 'Small Chops', emoji: '&#127860;', desc: 'Spring rolls, samosas, puff puff... the essentials.' },
+      { id: 'cake', name: 'Birthday Cake', emoji: '&#127874;', desc: 'It\'s not a birthday without cake. Make it dramatic.' },
+      { id: 'snacks', name: 'Snacks', emoji: '&#127871;', desc: 'Chips, popcorn, chin chin. The table fillers.' },
+      { id: 'more-snacks', name: 'More Snacks', emoji: '&#127839;', desc: 'Because one round of snacks is never enough.' },
+      { id: 'alcohol', name: 'Alcohol', emoji: '&#127867;', desc: 'A LOT of alcohol. You know the vibes.' },
+      { id: 'drinks', name: 'Juice & Soda', emoji: '&#129380;', desc: 'For the people who pretend they don\'t drink.' },
+      { id: 'pizza', name: 'Pizza', emoji: '&#127829;', desc: 'Because what party is complete without pizza?' },
+    ];
+
+    // ==================== SUPABASE CONFIG ====================
+    const SUPABASE_URL = 'https://xaerbvxjnintjnxuzxxv.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhhZXJidnhqbmludGpueHV6eHh2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1NDAyNzUsImV4cCI6MjA5MTExNjI3NX0.vWIVXKgEWukzUen2oZTlc8beRxRAzF8eEjXzsD6f9Es';
+
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ==================== PARTICLES ====================
+    function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (8 + Math.random() * 12) + 's';
+        p.style.animationDelay = Math.random() * 10 + 's';
+        p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+        container.appendChild(p);
+      }
+    }
+
+    // ==================== COUNTDOWN ====================
+    function updateCountdown() {
+      const target = new Date('2026-04-11T14:00:00+01:00'); // WAT
+      const now = new Date();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        document.getElementById('cd-days').textContent = '&#127881;';
+        document.getElementById('cd-hrs').textContent = '&#127881;';
+        document.getElementById('cd-min').textContent = '&#127881;';
+        document.getElementById('cd-sec').textContent = '&#127881;';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hrs = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const min = Math.floor((diff / (1000 * 60)) % 60);
+      const sec = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hrs').textContent = String(hrs).padStart(2, '0');
+      document.getElementById('cd-min').textContent = String(min).padStart(2, '0');
+      document.getElementById('cd-sec').textContent = String(sec).padStart(2, '0');
+    }
+
+    // ==================== GUEST CAROUSEL ====================
+    function buildGuestCarousel() {
+      const track = document.getElementById('guest-track');
+      const allGuests = GUESTS.filter(g => !g.isBday);
+      // Duplicate for seamless scroll
+      const list = [...allGuests, ...allGuests];
+      track.innerHTML = list.map(g => `
+        <div class="guest-card">
+          <div class="guest-photo-wrap">
+            <img src="${g.photo}" alt="${g.name}" loading="lazy">
+          </div>
+          <div class="guest-name">${g.short}</div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== POTLUCK GRID ====================
+    let currentClaimItem = null;
+    const claimsCache = {};
+
+    function getGuestPhoto(name) {
+      const guest = GUESTS.find(g => g.name === name || g.short === name);
+      return guest ? guest.photo : null;
+    }
+
+    function renderPotluckItem(item, claims) {
+      const claim = claims[item.id];
+      const isClaimed = claim && claim.claimedBy && claim.claimedBy.length > 0;
+      const claimers = isClaimed ? claim.claimedBy : [];
+
+      const claimerHTML = claimers.map(c => {
+        const photo = getGuestPhoto(c.name);
+        return `
+          <div class="potluck-claimed-by">
+            ${photo ? `<img class="potluck-claimed-avatar" src="${photo}" alt="${c.name}">` : ''}
+            <div>
+              <div class="potluck-claimed-name">${c.name}</div>
+              ${c.message ? `<div class="potluck-claimed-msg">"${c.message}"</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="potluck-item ${isClaimed ? 'claimed' : ''}" data-item="${item.id}" ${!isClaimed ? `onclick="openClaimModal('${item.id}')"` : ''}>
+          <div class="potluck-emoji">${item.emoji}</div>
+          <div class="potluck-info">
+            <div class="potluck-name">${item.name}</div>
+            <div class="potluck-status ${isClaimed ? 'taken' : ''}">${isClaimed ? 'Claimed!' : item.desc}</div>
+            ${claimerHTML}
+          </div>
+          ${!isClaimed ? `<button class="potluck-claim-btn" onclick="event.stopPropagation(); openClaimModal('${item.id}')">Dibs</button>` : ''}
+        </div>
+      `;
+    }
+
+    function renderPotluckGrid(claims) {
+      const grid = document.getElementById('potluck-grid');
+      grid.innerHTML = POTLUCK_ITEMS.map(item => renderPotluckItem(item, claims)).join('');
+    }
+
+    // ==================== MODAL ====================
+    function openClaimModal(itemId) {
+      currentClaimItem = itemId;
+      const item = POTLUCK_ITEMS.find(i => i.id === itemId);
+      document.getElementById('modal-title').textContent = `Claim: ${item.name}`;
+      document.getElementById('modal-sub').textContent = `You're bringing ${item.name.toLowerCase()}? Legend.`;
+
+      // Populate guest dropdown (exclude Dafe for the fun of it... jk include everyone)
+      const select = document.getElementById('modal-name');
+      select.innerHTML = '<option value="">Select your name...</option>' +
+        GUESTS.map(g => `<option value="${g.short}">${g.name}</option>`).join('');
+
+      document.getElementById('modal-msg').value = '';
+      document.getElementById('modal-confirm').disabled = true;
+      document.getElementById('modal-overlay').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('active');
+      currentClaimItem = null;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    async function confirmClaim() {
+      const name = document.getElementById('modal-name').value;
+      const msg = document.getElementById('modal-msg').value.trim();
+
+      if (!name || !currentClaimItem) return;
+
+      const { error } = await supabase
+        .from('potluck_claims')
+        .insert({ item_id: currentClaimItem, claimed_by: name, message: msg });
+
+      if (error) {
+        console.error('Supabase error:', error);
+        showToast('Something went wrong. Try again!');
+        return;
+      }
+
+      closeModal();
+      showToast(`${name} claimed ${POTLUCK_ITEMS.find(i => i.id === currentClaimItem)?.name}!`);
+    }
+
+    // Transform rows into the claims map format used by the renderer
+    function rowsToClaims(rows) {
+      const claims = {};
+      rows.forEach(row => {
+        if (!claims[row.item_id]) claims[row.item_id] = { claimedBy: [] };
+        claims[row.item_id].claimedBy.push({ name: row.claimed_by, message: row.message });
+      });
+      return claims;
+    }
+
+    // ==================== SUPABASE REALTIME LISTENER ====================
+    async function listenForClaims() {
+      // Initial fetch
+      const { data, error } = await supabase
+        .from('potluck_claims')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+      if (!error && data) {
+        renderPotluckGrid(rowsToClaims(data));
+      }
+
+      // Subscribe to realtime changes
+      supabase
+        .channel('potluck_realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'potluck_claims' }, async () => {
+          // Re-fetch all claims on any change
+          const { data: fresh } = await supabase
+            .from('potluck_claims')
+            .select('*')
+            .order('created_at', { ascending: true });
+          if (fresh) renderPotluckGrid(rowsToClaims(fresh));
+        })
+        .subscribe();
+    }
+
+    // ==================== CONFETTI ====================
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const pieces = [];
+      const colors = ['#2563EB', '#60A5FA', '#3B82F6', '#FFFFFF', '#93C5FD'];
+
+      for (let i = 0; i < 80; i++) {
+        pieces.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 16,
+          vy: -(Math.random() * 14 + 4),
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          rotV: (Math.random() - 0.5) * 12,
+          gravity: 0.25 + Math.random() * 0.15,
+          opacity: 1,
+        });
+      }
+
+      let frame = 0;
+      function animate() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.vy += p.gravity;
+          p.y += p.vy;
+          p.rot += p.rotV;
+          p.vx *= 0.99;
+          if (frame > 60) p.opacity -= 0.015;
+          if (p.opacity <= 0) return;
+          alive = true;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.globalAlpha = Math.max(0, p.opacity);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+
+        if (alive) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+
+    // ==================== SCROLL REVEAL ====================
+    function initReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    // ==================== MODAL EVENTS ====================
+    document.getElementById('modal-cancel').addEventListener('click', closeModal);
+    document.getElementById('modal-overlay').addEventListener('click', e => {
+      if (e.target === document.getElementById('modal-overlay')) closeModal();
+    });
+    document.getElementById('modal-name').addEventListener('change', e => {
+      document.getElementById('modal-confirm').disabled = !e.target.value;
+    });
+    document.getElementById('modal-confirm').addEventListener('click', confirmClaim);
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      createParticles();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      buildGuestCarousel();
+      listenForClaims();
+      initReveal();
+
+      // Launch confetti after a short delay
+      setTimeout(launchConfetti, 800);
+    });
+  </script>
+</body>
+</html>
