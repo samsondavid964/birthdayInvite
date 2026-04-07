@@ -98,7 +98,7 @@ export default function PotluckMenu() {
               onClick={() => !isClaimed && setModalItem(item.id)}
               className={`relative overflow-hidden rounded-2xl border p-5 flex items-start gap-4 transition-all duration-300 ${
                 isClaimed
-                  ? "border-[var(--color-blue)]/30 bg-[var(--color-blue)]/[0.04] cursor-default"
+                  ? "border-[var(--color-amber)]/25 bg-[var(--color-amber)]/[0.04] cursor-default"
                   : "border-white/[0.06] bg-white/[0.02] cursor-pointer hover:border-[var(--color-blue)]/30 hover:bg-[var(--color-blue)]/[0.04]"
               }`}
             >
@@ -110,7 +110,7 @@ export default function PotluckMenu() {
                   {item.name}
                 </div>
                 <div
-                  className={`text-sm mt-0.5 ${isClaimed ? "text-[var(--color-blue-light)]" : "text-[var(--color-gray)]"} font-light`}
+                  className={`text-sm mt-0.5 ${isClaimed ? "text-[var(--color-amber)]" : "text-[var(--color-gray)]"} font-light`}
                 >
                   {isClaimed ? "Claimed!" : item.desc}
                 </div>
@@ -129,7 +129,7 @@ export default function PotluckMenu() {
                         />
                       )}
                       <div>
-                        <div className="text-xs text-[var(--color-blue-light)] font-medium">
+                        <div className="text-xs text-[var(--color-amber-light)] font-medium">
                           {c.name}
                         </div>
                         {c.message && (
@@ -149,7 +149,8 @@ export default function PotluckMenu() {
                     e.stopPropagation();
                     setModalItem(item.id);
                   }}
-                  className="flex-shrink-0 bg-[var(--color-blue)] text-white border-none rounded-lg px-4 py-2 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-wider cursor-pointer transition-all duration-200 hover:bg-[var(--color-blue-light)] hover:text-black hover:scale-105 self-center"
+                  className="flex-shrink-0 bg-[var(--color-coral)] text-white border-none rounded-lg px-4 py-2 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-wider cursor-pointer transition-all duration-200 hover:bg-[var(--color-amber)] hover:text-black hover:scale-105 self-center"
+                  style={{ animation: "wiggle 3s ease-in-out infinite" }}
                 >
                   Dibs
                 </button>
@@ -221,7 +222,7 @@ export default function PotluckMenu() {
               <button
                 onClick={handleClaim}
                 disabled={!selectedName || submitting}
-                className="flex-[2] py-3 rounded-xl border-none bg-[var(--color-blue)] text-white font-[family-name:var(--font-display)] text-sm font-bold cursor-pointer transition-all hover:bg-[var(--color-blue-light)] hover:text-black disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-[2] py-3 rounded-xl border-none bg-[var(--color-coral)] text-white font-[family-name:var(--font-display)] text-sm font-bold cursor-pointer transition-all hover:bg-[var(--color-amber)] hover:text-black disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {submitting ? "Claiming..." : "Claim it!"}
               </button>
@@ -232,7 +233,7 @@ export default function PotluckMenu() {
 
       {/* ===== TOAST ===== */}
       <div
-        className={`fixed bottom-6 left-1/2 -translate-x-1/2 bg-[var(--color-blue)] text-white font-[family-name:var(--font-display)] text-sm font-semibold px-6 py-3 rounded-xl z-[2000] shadow-[0_8px_30px_rgba(37,99,235,0.3)] whitespace-nowrap transition-all duration-500 ${
+        className={`fixed bottom-6 left-1/2 -translate-x-1/2 bg-[var(--color-amber)] text-black font-[family-name:var(--font-display)] text-sm font-semibold px-6 py-3 rounded-xl z-[2000] shadow-[0_8px_30px_rgba(245,158,11,0.3)] whitespace-nowrap transition-all duration-500 ${
           toast
             ? "translate-y-0 opacity-100"
             : "translate-y-24 opacity-0 pointer-events-none"

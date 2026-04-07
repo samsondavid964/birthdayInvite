@@ -2,7 +2,7 @@ import Image from "next/image";
 import { GUESTS } from "../lib/data";
 
 export default function GuestCarousel() {
-  const guests = GUESTS.filter((g) => !g.isBday);
+  const guests = GUESTS.filter((g) => !("isBday" in g));
   const doubled = [...guests, ...guests];
 
   return (

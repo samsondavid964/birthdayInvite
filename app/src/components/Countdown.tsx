@@ -20,7 +20,7 @@ export default function Countdown() {
       <div className="flex gap-4 justify-center mt-8 animate-[fadeSlideUp_0.8s_ease-out_1s_both]">
         {["LET'S", "GO", "!", "!"].map((t, i) => (
           <div key={i} className="text-center">
-            <div className="font-[family-name:var(--font-display)] text-3xl font-extrabold text-blue-light leading-none">
+            <div className="font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--color-amber)] leading-none">
               {t}
             </div>
           </div>
@@ -42,15 +42,38 @@ export default function Countdown() {
   ];
 
   return (
-    <div className="flex gap-5 justify-center mt-8 animate-[fadeSlideUp_0.8s_ease-out_1s_both]">
-      {units.map((u) => (
-        <div key={u.label} className="text-center">
-          <div className="font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--color-blue-light)] leading-none">
-            {String(u.val).padStart(2, "0")}
+    <div className="flex gap-3 justify-center mt-10 animate-[fadeSlideUp_0.8s_ease-out_1s_both]">
+      {units.map((u, i) => (
+        <div key={u.label} className="flex items-center gap-3">
+          <div
+            className="text-center bg-white/[0.04] border border-[var(--color-amber)]/20 rounded-xl px-4 py-3 min-w-[68px] backdrop-blur-sm"
+            style={
+              u.label === "Sec"
+                ? { animation: "secondPulse 2s ease-in-out infinite" }
+                : undefined
+            }
+          >
+            <div
+              className="font-[family-name:var(--font-display)] text-[2rem] font-extrabold leading-none tracking-tight"
+              style={{
+                fontVariantNumeric: "tabular-nums",
+                color:
+                  u.label === "Sec"
+                    ? "var(--color-amber)"
+                    : "var(--color-amber-light)",
+              }}
+            >
+              {String(u.val).padStart(2, "0")}
+            </div>
+            <div className="text-[0.6rem] text-[var(--color-gray)] uppercase tracking-[0.18em] mt-1.5 font-medium">
+              {u.label}
+            </div>
           </div>
-          <div className="text-[0.65rem] text-[var(--color-gray)] uppercase tracking-widest mt-1">
-            {u.label}
-          </div>
+          {i < units.length - 1 && (
+            <span className="text-[var(--color-amber)]/40 text-xl font-bold select-none -mx-1">
+              :
+            </span>
+          )}
         </div>
       ))}
     </div>

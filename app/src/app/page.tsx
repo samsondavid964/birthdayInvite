@@ -61,7 +61,7 @@ export default function Home() {
           plan this. He is but a guest at his own celebration.
         </p>
 
-        <div className="inline-block font-[family-name:var(--font-hand)] text-lg text-[var(--color-blue-light)] bg-[var(--color-blue)]/[0.08] border border-[var(--color-blue)]/20 rounded-xl px-5 py-2.5 -rotate-1 animate-[fadeSlideUp_0.8s_ease-out_0.8s_both]">
+        <div className="inline-block font-[family-name:var(--font-hand)] text-lg text-[var(--color-amber-light)] bg-[var(--color-amber)]/[0.06] border border-[var(--color-amber)]/15 rounded-xl px-5 py-2.5 -rotate-1 animate-[fadeSlideUp_0.8s_ease-out_0.8s_both]">
           &ldquo;I did not plan this. I do not know what is happening. I was
           simply told to show up.&rdquo; &mdash; Dafe, probably
         </div>
@@ -111,25 +111,29 @@ export default function Home() {
                 icon: "\u{1F4C5}",
                 title: "Saturday, 11th April 2026",
                 desc: "Mark your calendar. Clear your schedule. Cancel those other plans you didn\u2019t have anyway.",
+                variant: "left" as const,
               },
               {
                 icon: "\u23F0",
                 title: "Anytime after 2PM",
                 desc: 'There is no "fashionably late" when the party has no official start time. Show up when you show up. The vibes will be waiting.',
+                variant: "up" as const,
               },
               {
                 icon: "\u{1F3E0}",
                 title: "A Shortlet Apartment, Lekki",
                 desc: "Exact location will be shared closer to the date. Just know it\u2019s in Lekki and there will be air conditioning. Probably.",
+                variant: "left" as const,
               },
               {
                 icon: "\u{1F389}",
                 title: "It\u2019s a Potluck!",
                 desc: "Everyone brings something. Nobody goes hungry. That\u2019s the deal. Scroll down to claim your contribution.",
+                variant: "scale" as const,
               },
             ].map((card, i) => (
-              <ScrollReveal key={i} delay={i * 100}>
-                <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 transition-all duration-300 hover:border-[var(--color-blue)]/30 hover:bg-[var(--color-blue)]/[0.04]">
+              <ScrollReveal key={i} delay={i * 100} variant={card.variant}>
+                <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 transition-all duration-300 hover:border-[var(--color-amber)]/25 hover:bg-[var(--color-amber)]/[0.03]">
                   <span className="text-2xl block mb-3">{card.icon}</span>
                   <h3 className="font-[family-name:var(--font-display)] text-base font-bold mb-1.5">
                     {card.title}
@@ -208,7 +212,8 @@ export default function Home() {
       {/* ==================== POTLUCK MENU ==================== */}
       <section
         id="potluck"
-        className="relative z-1 py-20 px-5 bg-gradient-to-b from-transparent via-[var(--color-blue)]/[0.03] to-transparent"
+        className="relative z-1 py-20 px-5 bg-gradient-to-b from-transparent via-[var(--color-amber)]/[0.02] to-transparent"
+        style={{ cursor: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ctext y='22' font-size='22'%3E🍽%3C/text%3E%3C/svg%3E") 14 14, auto` }}
       >
         <div className="max-w-[480px] mx-auto md:max-w-[640px]">
           <ScrollReveal>
@@ -218,16 +223,16 @@ export default function Home() {
             <h2 className="font-[family-name:var(--font-display)] text-[clamp(1.8rem,6vw,2.5rem)] font-extrabold leading-tight mb-2">
               Claim your
               <br />
-              <span className="text-[var(--color-blue-light)]">
+              <span className="text-[var(--color-amber)]">
                 contribution
               </span>
             </h2>
             <p className="text-[0.95rem] text-[var(--color-gray)] leading-relaxed mb-8 font-light">
               It&apos;s{" "}
-              <strong className="text-white font-medium">mandatory</strong> for
+              <strong className="text-[var(--color-amber)] font-medium">mandatory</strong> for
               every guest to pick an item off this menu and come with enough for
               at least{" "}
-              <strong className="text-white font-medium">10 people</strong>. No
+              <strong className="text-[var(--color-amber)] font-medium">10 people</strong>. No
               half measures. No &ldquo;I&apos;ll bring napkins.&rdquo; Pick
               something real.
             </p>
@@ -240,15 +245,38 @@ export default function Home() {
       </section>
 
       {/* ==================== FOOTER ==================== */}
-      <footer className="relative z-1 text-center py-16 px-5">
-        <ScrollReveal>
-          <div className="font-[family-name:var(--font-hand)] text-2xl text-[var(--color-blue-light)] mb-2">
-            See you on the 11th. Don&apos;t be boring.
+      <footer className="relative z-1 pt-10 pb-6 overflow-hidden">
+        <ScrollReveal variant="scale">
+          <div className="text-center mb-8 px-5">
+            <div className="font-[family-name:var(--font-hand)] text-3xl text-[var(--color-amber-light)] mb-1">
+              See you on the 11th.
+            </div>
+            <div className="font-[family-name:var(--font-display)] text-sm font-bold uppercase tracking-[0.15em] text-[var(--color-coral)]">
+              Don&apos;t be boring.
+            </div>
           </div>
-          <p className="text-xs text-[var(--color-gray-dark)] font-light">
-            Built with chaos and a little bit of love.
-          </p>
         </ScrollReveal>
+
+        {/* Marquee strip */}
+        <div className="relative border-t border-b border-white/[0.04] py-2.5 -rotate-1">
+          <div
+            className="flex gap-8 w-max whitespace-nowrap"
+            style={{ animation: "marquee 18s linear infinite" }}
+          >
+            {Array.from({ length: 8 }).map((_, i) => (
+              <span
+                key={i}
+                className="font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.2em] text-white/[0.08]"
+              >
+                potluck &middot; vibes &middot; chaos &middot; cake &middot; agbada &middot; lekki &middot; april 11
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <p className="text-center text-[0.65rem] text-[var(--color-gray-dark)] font-light mt-5 px-5">
+          Built with chaos and a little bit of love.
+        </p>
       </footer>
     </>
   );

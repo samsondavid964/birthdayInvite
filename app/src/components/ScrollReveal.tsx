@@ -6,10 +6,12 @@ export default function ScrollReveal({
   children,
   className = "",
   delay = 0,
+  variant = "up",
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
+  variant?: "up" | "left" | "scale";
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -31,8 +33,15 @@ export default function ScrollReveal({
     return () => observer.disconnect();
   }, [delay]);
 
+  const revealClass =
+    variant === "left"
+      ? "reveal-left"
+      : variant === "scale"
+        ? "reveal-scale"
+        : "reveal";
+
   return (
-    <div ref={ref} className={`reveal ${className}`}>
+    <div ref={ref} className={`${revealClass} ${className}`}>
       {children}
     </div>
   );

@@ -16,6 +16,8 @@ export function ImageAutoSlider({
 }: ImageAutoSliderProps) {
   const duplicatedImages = [...images, ...images];
 
+  const rotations = [2, -1.5, 1.8, -2.2, 1.2, -1.8, 2.5, -1, 1.5, -2];
+
   return (
     <>
       <style>{`
@@ -50,25 +52,28 @@ export function ImageAutoSlider({
         }
 
         .image-item {
-          transition: transform 0.3s ease, filter 0.3s ease;
+          transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
         }
 
         .image-item:hover {
-          transform: scale(1.05);
-          filter: brightness(1.1);
+          transform: scale(1.08) rotate(0deg) !important;
+          filter: brightness(1.15) saturate(1.1);
         }
       `}</style>
 
-      <div className="relative w-full overflow-hidden flex items-center justify-center py-2">
+      <div className="relative w-full overflow-hidden flex items-center justify-center py-4 film-grain">
         <div className="scroll-container w-full">
           <div
-            className="infinite-scroll flex w-max"
+            className="infinite-scroll flex w-max items-center"
             style={{ gap: `${gap}px` }}
           >
             {duplicatedImages.map((image, index) => (
               <div
                 key={index}
-                className="image-item relative flex-shrink-0 w-[180px] h-[240px] rounded-xl overflow-hidden shadow-2xl"
+                className="image-item relative flex-shrink-0 w-[180px] h-[240px] rounded-xl overflow-hidden shadow-2xl border border-white/[0.08]"
+                style={{
+                  transform: `rotate(${rotations[index % rotations.length]}deg)`,
+                }}
               >
                 <Image
                   src={image}
