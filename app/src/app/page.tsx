@@ -1,72 +1,57 @@
-import Image from "next/image";
 import Particles from "../components/Particles";
 import Confetti from "../components/Confetti";
 import Countdown from "../components/Countdown";
 import ScrollReveal from "../components/ScrollReveal";
-import PhotoStrip from "../components/PhotoStrip";
-import GuestCarousel from "../components/GuestCarousel";
+import { GuestOrbit } from "@/components/ui/spinning-logos";
 import PotluckMenu from "../components/PotluckMenu";
-import { FallingPattern } from "@/components/ui/falling-pattern";
+
+import { PhotoGallery } from "@/components/ui/gallery";
 
 export default function Home() {
   return (
     <>
-      <div className="fixed inset-0 z-0">
-        <FallingPattern
-          color="#2563eb"
-          backgroundColor="#000000"
-          className="h-full w-full [mask-image:radial-gradient(ellipse_at_center,transparent,var(--background))]"
-        />
-      </div>
+
       <Particles />
       <Confetti />
 
       {/* ==================== HERO ==================== */}
-      <section className="relative z-1 min-h-dvh flex flex-col items-center justify-center text-center px-5 py-10">
-        {/* Photo */}
-        <div
-          className="relative w-44 h-44 mb-8"
-          style={{ animation: "heroFloat 4s ease-in-out infinite" }}
-        >
-          <div
-            className="absolute -inset-2 rounded-full border border-[var(--color-blue-light)]/30"
-            style={{ animation: "ringPulse 3s ease-in-out infinite" }}
-          />
-          <Image
-            src="/edafe/ac73f946-f7fb-4192-b07d-43d68e78605f.jpg"
-            alt="Dafe"
-            width={176}
-            height={176}
-            priority
-            className="w-full h-full rounded-full object-cover border-[3px] border-[var(--color-blue)] shadow-[0_0_40px_rgba(37,99,235,0.4),0_0_80px_rgba(37,99,235,0.15)]"
-          />
+      <section className="relative z-1 min-h-dvh flex flex-col items-center justify-center text-center px-5 pt-14 pb-10 overflow-hidden">
+        {/* Title block — sits above the gallery */}
+        <div className="relative z-10 mb-2 md:mb-4">
+          <div className="font-[family-name:var(--font-hand)] text-lg md:text-xl text-[var(--color-blue-light)] mb-3 animate-[fadeSlideUp_0.8s_ease-out_0.1s_both]">
+            you are cordially (chaotically) invited to
+          </div>
+
+          <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.6rem,10vw,4.5rem)] font-extrabold leading-[0.95] tracking-tight mb-4 animate-[fadeSlideUp_0.8s_ease-out_0.25s_both]">
+            Dafe&apos;s
+            <br />
+            <span className="bg-gradient-to-br from-[var(--color-blue-light)] to-[var(--color-blue)] bg-clip-text text-transparent">
+              Birthday
+            </span>
+            <br />
+            Potluck
+          </h1>
         </div>
 
-        <div className="font-[family-name:var(--font-hand)] text-xl text-[var(--color-blue-light)] mb-3 animate-[fadeSlideUp_0.8s_ease-out_0.2s_both]">
-          you are cordially (chaotically) invited to
+        {/* Photo gallery — the centerpiece */}
+        <div className="relative z-5 w-full animate-[fadeSlideUp_0.8s_ease-out_0.4s_both]">
+          <PhotoGallery animationDelay={0.8} />
         </div>
 
-        <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.6rem,9vw,4.2rem)] font-extrabold leading-[1.02] tracking-tight mb-4 animate-[fadeSlideUp_0.8s_ease-out_0.4s_both]">
-          Dafe&apos;s
-          <br />
-          <span className="bg-gradient-to-br from-[var(--color-blue-light)] to-[var(--color-blue)] bg-clip-text text-transparent">
-            Birthday
-          </span>
-          <br />
-          Potluck
-        </h1>
+        {/* Copy + quote below gallery */}
+        <div className="relative z-10 mt-4 md:mt-6">
+          <p className="text-[0.95rem] text-[var(--color-gray)] font-light max-w-[360px] mx-auto leading-relaxed mb-5 animate-[fadeSlideUp_0.8s_ease-out_1.6s_both]">
+            A house party nobody asked for, but everyone deserves. Dafe did not
+            plan this. He is but a guest at his own celebration.
+          </p>
 
-        <p className="text-base text-[var(--color-gray)] font-light max-w-[340px] leading-relaxed mb-7 animate-[fadeSlideUp_0.8s_ease-out_0.6s_both]">
-          A house party nobody asked for, but everyone deserves. Dafe did not
-          plan this. He is but a guest at his own celebration.
-        </p>
+          <div className="inline-block font-[family-name:var(--font-hand)] text-[1.05rem] md:text-lg text-[var(--color-amber-light)] bg-[var(--color-amber)]/[0.06] border border-[var(--color-amber)]/15 rounded-xl px-4 py-2.5 -rotate-1 animate-[fadeSlideUp_0.8s_ease-out_1.8s_both]">
+            &ldquo;I did not plan this. I do not know what is happening. I was
+            simply told to show up.&rdquo; &mdash; Dafe, probably
+          </div>
 
-        <div className="inline-block font-[family-name:var(--font-hand)] text-lg text-[var(--color-amber-light)] bg-[var(--color-amber)]/[0.06] border border-[var(--color-amber)]/15 rounded-xl px-5 py-2.5 -rotate-1 animate-[fadeSlideUp_0.8s_ease-out_0.8s_both]">
-          &ldquo;I did not plan this. I do not know what is happening. I was
-          simply told to show up.&rdquo; &mdash; Dafe, probably
+          <Countdown />
         </div>
-
-        <Countdown />
 
         {/* Scroll arrow */}
         <div
@@ -87,9 +72,6 @@ export default function Home() {
           </svg>
         </div>
       </section>
-
-      {/* ==================== PHOTO STRIP ==================== */}
-      <PhotoStrip />
 
       {/* ==================== DETAILS ==================== */}
       <section className="relative z-1 py-20 px-5 bg-gradient-to-b from-transparent via-[var(--color-blue)]/[0.03] to-transparent">
@@ -192,7 +174,7 @@ export default function Home() {
       </section>
 
       {/* ==================== GUEST LIST ==================== */}
-      <section className="relative z-1 py-20 px-5 text-center">
+      <section className="relative z-1 py-20 px-5 text-center overflow-hidden">
         <div className="max-w-[480px] mx-auto md:max-w-[640px]">
           <ScrollReveal>
             <div className="font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-blue)] mb-3">
@@ -201,12 +183,15 @@ export default function Home() {
             <h2 className="font-[family-name:var(--font-display)] text-[clamp(1.8rem,6vw,2.5rem)] font-extrabold leading-tight mb-2">
               The chosen few
             </h2>
-            <p className="text-[var(--color-gray)] font-light text-sm">
+            <p className="text-[var(--color-gray)] font-light text-sm mb-6">
               If your face is here, you&apos;re expected. No excuses.
             </p>
           </ScrollReveal>
+
+          <ScrollReveal delay={200} variant="scale">
+            <GuestOrbit />
+          </ScrollReveal>
         </div>
-        <GuestCarousel />
       </section>
 
       {/* ==================== POTLUCK MENU ==================== */}
@@ -275,7 +260,7 @@ export default function Home() {
         </div>
 
         <p className="text-center text-[0.65rem] text-[var(--color-gray-dark)] font-light mt-5 px-5">
-          Built with chaos and a little bit of love.
+          Built with a little bit of love.
         </p>
       </footer>
     </>

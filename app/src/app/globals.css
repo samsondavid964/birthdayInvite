@@ -181,6 +181,22 @@ body::before {
   100% { transform: translateX(-50%); }
 }
 
+/* Spinning orbit */
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes spin-reverse {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+.animate-spin-slow {
+  animation: spin-slow 30s linear infinite;
+}
+.animate-spin-reverse {
+  animation: spin-reverse 30s linear infinite;
+}
+
 /* Slide from left reveal */
 .reveal-left {
   opacity: 0;
